@@ -1,15 +1,16 @@
 ---
-/** Homepage "Upcoming events": the next event as a large card with a live countdown, any later ones as rows,
- *  and a short message when nothing is scheduled. Events that pass between rebuilds are hidden in the browser. */
+/** Homepage "Upcoming events": a grid of the soonest events (columns and count set in Sanity), each with its
+ *  photo, date badge, place and days to go; a short message when nothing is scheduled. Events that pass
+ *  between rebuilds are removed in the browser, and the count is applied after that. */
 import { Rich } from './Rich';
 import { imgAttrs, SIZES } from '../lib/img-attrs';
 import type { UpcomingSection } from '../lib/types';
 const { s } = Astro.props as { s: UpcomingSection };
-const [next, ...later] = s.events;
 const ext = (href: string) => /^https?:/i.test(href) && !/aayera\./i.test(href);
+const sizes = s.columns === 2 ? SIZES.half : SIZES.third;
 ---
 {s.show && (
-  <section class="sec upc" id="upcoming" aria-labelledby="upc-title">
+  <section class="sec upc" id="upcoming" aria-labelledby="upc-title" data-limit={s.limit || undefined}>
     <div class="upc-head rv">
       <div class="sec-head">
         <p class="eyebrow upc-eyebrow"><span class="upc-dot" aria-hidden="true"></span>{s.eyebrow}</p>
@@ -19,54 +20,39 @@ const ext = (href: string) => /^https?:/i.test(href) && !/aayera\./i.test(href);
       {s.button && s.events.length > 0 && <a class="btn btn-ghost upc-head-btn" href={s.button.href}>{s.button.label}</a>}
     </div>
 
-    {next && (
-      <article class="upc-feat rv" data-end={next.endISO} data-start={next.startISO}>
-        <div class="upc-img">
-          {next.image && <img {...imgAttrs(next.image, SIZES.half)} alt={next.image.alt || next.title} loading="lazy" decoding="async">}
-          <div class="upc-date" aria-hidden="true"><b>{next.day}</b><span>{next.month}</span></div>
-        </div>
-        <div class="upc-body">
-          {next.tag && <p class="upc-tag">{next.tag}</p>}
-          <h3>{next.title}</h3>
-          <ul class="upc-facts">
-            <li>
-              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" /></svg>
-              <time datetime={next.startISO}>{next.date}</time>
+    {s.events.length > 0 && (
+      <ul class={`upc-grid cols-${s.columns}`}>
+        {s.events.map((e) => {
+          const href = e.website || s.button?.href || '/contact/';
+          return (
+            <li class="upc-card rv" data-end={e.endISO} data-start={e.startISO}>
+              <a href={href} {...(ext(href) ? { target: '_blank', rel: 'noopener' } : {})}>
+                <div class="upc-img">
+                  {e.image && <img {...imgAttrs(e.image, sizes)} alt={e.image.alt || e.title} loading="lazy" decoding="async">}
+                  <div class="upc-date" aria-hidden="true"><b>{e.day}</b><span>{e.month}</span></div>
+                  <span class="upc-left" data-left hidden></span>
+                </div>
+                <div class="upc-body">
+                  {e.tag && <p class="upc-tag">{e.tag}</p>}
+                  <h3>{e.title}</h3>
+                  <ul class="upc-facts">
+                    <li>
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" /></svg>
+                      <time datetime={e.startISO}>{e.date}</time>
+                    </li>
+                    {e.location && (
+                      <li>
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s5-4.6 5-8.5a5 5 0 0 0-10 0c0 3.9 5 8.5 5 8.5z" /><circle cx="8" cy="6" r="1.8" /></svg>
+                        {e.location}
+                      </li>
+                    )}
+                  </ul>
+                  <span class="upc-more">{e.website ? 'Event details' : 'Enquire now'} <i aria-hidden="true">→</i></span>
+                </div>
+              </a>
             </li>
-            {next.location && (
-              <li>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s5-4.6 5-8.5a5 5 0 0 0-10 0c0 3.9 5 8.5 5 8.5z" /><circle cx="8" cy="6" r="1.8" /></svg>
-                {next.location}
-              </li>
-            )}
-          </ul>
-          {next.summary && <p class="upc-sum">{next.summary}</p>}
-          <div class="upc-count" data-count={next.startISO} hidden>
-            <div><b data-u="d">00</b><span>Days</span></div>
-            <div><b data-u="h">00</b><span>Hours</span></div>
-            <div><b data-u="m">00</b><span>Min</span></div>
-            <div><b data-u="s">00</b><span>Sec</span></div>
-          </div>
-          <div class="upc-actions">
-            {next.website && <a class="btn btn-gold" href={next.website} {...(ext(next.website) ? { target: '_blank', rel: 'noopener' } : {})}>Event details</a>}
-            {s.button && <a class={next.website ? 'btn btn-ghost' : 'btn btn-gold'} href={s.button.href}>{s.button.label}</a>}
-          </div>
-        </div>
-      </article>
-    )}
-
-    {later.length > 0 && (
-      <ul class="upc-list rv">
-        {later.map((e) => (
-          <li data-end={e.endISO}>
-            <a href={e.website || (s.button?.href ?? '/contact/')} {...(e.website && ext(e.website) ? { target: '_blank', rel: 'noopener' } : {})}>
-              <span class="upc-row-date"><b>{e.day}</b>{e.month}</span>
-              <span class="upc-row-main"><strong>{e.title}</strong>{e.location && <em>{e.location}</em>}</span>
-              {e.tag && <span class="upc-row-tag">{e.tag}</span>}
-              <span class="upc-row-arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-        ))}
+          );
+        })}
       </ul>
     )}
 
@@ -84,29 +70,26 @@ const ext = (href: string) => /^https?:/i.test(href) && !/aayera\./i.test(href);
 )}
 
 <script>
-  // events that ended since the last rebuild drop off; the countdown ticks to the next event's start date
+  // drop events that ended since the last rebuild, keep the soonest N, and show "in X days" on each card
   const sec = document.getElementById('upcoming');
   if (sec) {
-    const today = new Date().toISOString().slice(0, 10);
-    sec.querySelectorAll<HTMLElement>('[data-end]').forEach((el) => { if ((el.dataset.end || '') < today) el.remove(); });
-    sec.querySelectorAll<HTMLElement>('.upc-list').forEach((ul) => { if (!ul.children.length) ul.remove(); });
-    if (!sec.querySelector('[data-end]')) {
-      sec.querySelector<HTMLElement>('.upc-empty')!.hidden = false;
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const limit = Number(sec.dataset.limit) || Infinity;
+    const cards = [...sec.querySelectorAll<HTMLElement>('.upc-card')];
+    let shown = 0;
+    cards.forEach((c) => {
+      if ((c.dataset.end || '') < today || shown >= limit) { c.remove(); return; }
+      shown++;
+      const [y, m, d] = (c.dataset.start || '').split('-').map(Number);
+      const days = Math.ceil((new Date(y, m - 1, d).getTime() - now.getTime()) / 864e5);
+      const tag = c.querySelector<HTMLElement>('[data-left]');
+      if (tag) { tag.textContent = days > 1 ? `In ${days} days` : days === 1 ? 'Tomorrow' : 'Happening now'; tag.hidden = false; }
+    });
+    if (!shown) {
+      sec.querySelector('.upc-grid')?.remove();
       sec.querySelector('.upc-head-btn')?.remove();
-    }
-    const box = sec.querySelector<HTMLElement>('.upc-feat [data-count]');
-    if (box && sec.contains(box)) {
-      const [y, m, d] = (box.dataset.count || '').split('-').map(Number);
-      const start = new Date(y, m - 1, d).getTime();
-      const set = (u: string, n: number) => { const el = box.querySelector(`[data-u="${u}"]`); if (el) el.textContent = String(n).padStart(2, '0'); };
-      const tick = () => {
-        const left = start - Date.now();
-        if (left <= 0) { box.hidden = true; return false; }
-        set('d', Math.floor(left / 864e5)); set('h', Math.floor(left / 36e5) % 24); set('m', Math.floor(left / 6e4) % 60); set('s', Math.floor(left / 1e3) % 60);
-        box.hidden = false;
-        return true;
-      };
-      if (tick()) { const id = setInterval(() => { if (!tick()) clearInterval(id); }, 1000); }
+      sec.querySelector<HTMLElement>('.upc-empty')!.hidden = false;
     }
   }
 </script>

@@ -280,6 +280,8 @@ function toUpcoming(x: any, events: any[]): UpcomingSection {
     });
   return {
     show: x?.show !== false,
+    columns: ([2, 3, 4].includes(Number(x?.columns)) ? Number(x.columns) : 4) as 2 | 3 | 4,
+    limit: Number(x?.limit) > 0 ? Number(x.limit) : 0,
     eyebrow: x?.eyebrow || 'Upcoming events',
     heading: x?.heading || 'Where we meet *next.*',
     intro: x?.intro || '',

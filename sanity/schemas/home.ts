@@ -171,6 +171,12 @@ export const home = defineType({
         defineField({ name: 'eyebrow', type: 'string' }),
         defineField({ name: 'heading', type: 'text', rows: 2, description: ACCENT_HELP }),
         defineField({ name: 'intro', type: 'text', rows: 2 }),
+        defineField({
+          name: 'columns', title: 'Cards per row (desktop)', type: 'number', initialValue: 4,
+          description: 'Tablets show 2 per row and phones 1, whatever is picked here.',
+          options: { list: [2, 3, 4], layout: 'radio', direction: 'horizontal' },
+        }),
+        defineField({ name: 'limit', title: 'How many events to show', type: 'number', initialValue: 4, description: 'The soonest ones are shown. Leave empty to show all.', validation: (r) => r.min(1).integer() }),
         defineField({ name: 'emptyTitle', title: 'When no event is coming up: title', type: 'string' }),
         defineField({ name: 'emptyText', title: 'When no event is coming up: text', type: 'text', rows: 2 }),
         defineField({ name: 'button', type: 'link', description: 'Shown beside the heading, and in the message when no event is coming up.' }),

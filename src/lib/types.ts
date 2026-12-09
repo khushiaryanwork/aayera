@@ -86,7 +86,7 @@ export type UpcomingEvent = {
   location: string; summary: string; website: string; image: Img | null;
 };
 export type UpcomingSection = {
-  show: boolean; eyebrow: string; heading: string; intro: string; emptyTitle: string; emptyText: string;
+  show: boolean; eyebrow: string; heading: string; intro: string; emptyTitle: string; emptyText: string; columns: 2 | 3 | 4; limit: number;
   button: Link | null; events: UpcomingEvent[];
 };
 export type EventItem = { title: string; tag: string; date: string; location: string; summary: string; website: string; image: Img | null; upcoming: boolean };
