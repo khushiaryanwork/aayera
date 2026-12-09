@@ -73,7 +73,7 @@ html.menu-open .nav{background:var(--black)}
 
 /* ---------- shared section scaffolding ---------- */
 .sec{padding:var(--sec-gap) var(--gutter)}
-.sec+.sec{padding-top:0}
+.sec+.sec,.sec+script+.sec{padding-top:0} /* back-to-back sections share one gap (a component script between them doesn't count) */
 .sec-head{max-width:880px;margin-bottom:clamp(36px,5vw,64px)}
 .sec-head.center{margin-inline:auto;text-align:center}
 .sec-head h2{font-size:var(--h2);line-height:1;font-weight:500;letter-spacing:-.03em;margin-top:14px}
