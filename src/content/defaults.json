@@ -57,19 +57,19 @@
       },
       {
         "label": "Our Platforms",
-        "href": "/our-platforms/",
+        "href": "/past-events/",
         "children": [
           {
             "label": "THE ADAS SHOW",
-            "href": "/our-platforms/#adas"
+            "href": "/past-events/#adas"
           },
           {
             "label": "SDV SUMMIT",
-            "href": "/our-platforms/#sdv"
+            "href": "/past-events/#sdv"
           },
           {
             "label": "Event track record",
-            "href": "/our-platforms/#track-record"
+            "href": "/past-events/#track-record"
           }
         ]
       },
@@ -139,7 +139,7 @@
           },
           "cta": {
             "label": "Discover our platforms",
-            "href": "/our-platforms/"
+            "href": "/past-events/"
           }
         },
         {
@@ -156,7 +156,7 @@
           },
           "cta": {
             "label": "Discover our platforms",
-            "href": "/our-platforms/"
+            "href": "/past-events/"
           }
         },
         {
@@ -173,7 +173,7 @@
           },
           "cta": {
             "label": "Discover our platforms",
-            "href": "/our-platforms/"
+            "href": "/past-events/"
           }
         },
         {
@@ -191,7 +191,7 @@
           },
           "cta": {
             "label": "Discover our platforms",
-            "href": "/our-platforms/"
+            "href": "/past-events/"
           }
         }
       ],

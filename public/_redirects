@@ -6,7 +6,7 @@
 /events/conference/        /business-verticals/events-conferences/ 301
 /events/webinar/           /business-verticals/academy/           301
 /networking/               /business-verticals/business-platforms/ 301
-/news-and-events/          /our-platforms/#track-record           301
+/news-and-events/          /past-events/#track-record           301
 # original aayera.com
 /index.html                /                                      301
 /about.html                /about/                                301
@@ -15,7 +15,11 @@
 /webiner.html              /business-verticals/academy/           301
 /network.html              /business-verticals/business-platforms/ 301
 /clients.html              /clients/                              301
-/news-and-events.html      /our-platforms/#track-record           301
+/news-and-events.html      /past-events/#track-record           301
 /contact.html              /contact/                              301
 /services-detail-v1.html   /business-verticals/events-conferences/ 301
 /services-detail-v2.html   /business-verticals/academy/           301
+
+# Our Platforms page moved to Past Events (Dec 2026); #adas / #sdv links keep working
+/our-platforms              /past-events/                          301
+/our-platforms/*            /past-events/:splat                    301

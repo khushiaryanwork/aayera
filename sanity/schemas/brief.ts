@@ -62,7 +62,7 @@ export const platform = defineType({
   icon: StarIcon,
   fields: [
     defineField({ name: 'name', type: 'string', description: 'e.g. THE ADAS SHOW', validation: (r) => r.required() }),
-    defineField({ name: 'slug', title: 'Anchor', type: 'slug', options: { source: 'name' }, description: 'Used for links like /our-platforms/#adas' }),
+    defineField({ name: 'slug', title: 'Anchor', type: 'slug', options: { source: 'name' }, description: 'Used for links like /past-events/#adas' }),
     defineField({ name: 'tagline', type: 'string' }),
     defineField({ name: 'topics', title: 'Focus areas (Our Platforms page)', type: 'array', of: [{ type: 'string' }] }),
     defineField({ name: 'homeTopics', title: 'Tags (homepage)', type: 'array', of: [{ type: 'string' }], description: 'Short tags shown on the homepage card. Leave empty to use the focus areas.' }),
@@ -71,7 +71,7 @@ export const platform = defineType({
     defineField({ name: 'website', type: 'url' }),
     defineField({
       name: 'cta', title: 'Button on the homepage card', type: 'link',
-      description: 'e.g. Platform details → /our-platforms/#adas. If left empty it links to this platform on the Our Platforms page.',
+      description: 'e.g. Platform details → /past-events/#adas. If left empty it links to this platform on the Our Platforms page.',
     }),
     defineField({
       name: 'editions', type: 'array', description: 'Newest first. Only publish dates and venues once confirmed.',

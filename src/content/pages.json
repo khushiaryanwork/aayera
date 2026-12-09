@@ -277,7 +277,7 @@
             {
               "title": "THE ADAS SHOW",
               "text": "India's Road to Intelligent & Connected Mobility.",
-              "href": "/our-platforms/#adas",
+              "href": "/past-events/#adas",
               "image": {
                 "src": "/assets/img/01-opening/03-mobility-forum.jpg",
                 "alt": ""
@@ -286,7 +286,7 @@
             {
               "title": "SDV SUMMIT",
               "text": "The Future of Software-Defined Mobility.",
-              "href": "/our-platforms/#sdv",
+              "href": "/past-events/#sdv",
               "image": {
                 "src": "/assets/img/01-opening/05-technology-confex.jpg",
                 "alt": ""
@@ -295,7 +295,7 @@
             {
               "title": "Event track record",
               "text": "Conferences and summits from Bengaluru to Cape Town.",
-              "href": "/our-platforms/#track-record",
+              "href": "/past-events/#track-record",
               "image": {
                 "src": "/assets/img/01-opening/01-keynote-auditorium.jpg",
                 "alt": ""
@@ -672,7 +672,7 @@
       "seoTitle": "Industries Served by AAYERA | Cross-Industry Engagement"
     },
     {
-      "slug": "our-platforms",
+      "slug": "past-events",
       "title": "Our Platforms",
       "description": "Explore AAYERA's industry-led platforms, conferences, exhibitions and business engagement initiatives.",
       "hero": {

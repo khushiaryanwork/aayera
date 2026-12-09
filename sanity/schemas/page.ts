@@ -104,7 +104,7 @@ export const eventsSection = defineType({
   fields: [
     ...head, intro,
     defineField({ name: 'showSummaries', title: 'Show event descriptions', type: 'boolean', initialValue: true }),
-    defineField({ name: 'anchor', type: 'string', description: 'Optional link target, e.g. track-record → /our-platforms/#track-record' }),
+    defineField({ name: 'anchor', type: 'string', description: 'Optional link target, e.g. track-record → /past-events/#track-record' }),
     defineField({ name: 'upcomingTitle', title: 'Upcoming events heading', type: 'string', initialValue: 'Upcoming events' }),
     defineField({
       name: 'upcoming', title: 'Upcoming events', type: 'array',

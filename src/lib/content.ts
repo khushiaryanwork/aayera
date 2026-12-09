@@ -548,7 +548,7 @@ async function buildContent(): Promise<Content> {
     key: x.key || '', name: x.name || '', tagline: x.tagline || '', topics: strs(x.topics), summary: x.summary || '',
     image: img(x.image, 1600, x.name), website: x.website || '',
     editions: (x.editions || []).map((e: any) => ({ label: e.label || '', date: e.date || '', venue: e.venue || '', note: e.note || '', status: e.status === 'upcoming' ? 'upcoming' : 'past' })),
-    cta: has(x.cta?.label) && has(x.cta?.href) ? { label: x.cta.label, href: x.cta.href } : { label: 'Platform details', href: `/our-platforms/#${x.key || ''}` },
+    cta: has(x.cta?.label) && has(x.cta?.href) ? { label: x.cta.label, href: x.cta.href } : { label: 'Platform details', href: `/past-events/#${x.key || ''}` },
   });
   const platforms: Platform[] = (has(data.platforms) ? data.platforms : PD.platforms).map(toPlatform);
   // the homepage shows the cards picked (and ordered) in Home → Flagship platforms; otherwise all of them

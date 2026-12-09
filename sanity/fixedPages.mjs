@@ -56,7 +56,7 @@ export const FIXED_PAGES = [
   { type: 'industriesPage', slug: 'industries', title: 'Industries', sections: [
     { name: 'industries', title: 'Industries', type: 'industriesSection' },
   ] },
-  { type: 'ourPlatformsPage', slug: 'our-platforms', title: 'Our Platforms', sections: [
+  { type: 'ourPlatformsPage', slug: 'past-events', title: 'Our Platforms', sections: [
     { name: 'platforms', title: 'Flagship platforms', type: 'platformsSection' },
     { name: 'eventFormats', title: 'Event formats', type: 'featuresSection' },
     { name: 'events', title: 'Event track record', type: 'eventsSection' },

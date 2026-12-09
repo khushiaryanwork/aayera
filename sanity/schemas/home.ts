@@ -158,7 +158,7 @@ export const home = defineType({
           of: [defineArrayMember({ type: 'reference', to: [{ type: 'platform' }] })],
           validation: (r) => r.unique(),
         }),
-        defineField({ name: 'cta', title: 'Button under the cards', type: 'link', description: 'e.g. Discover our platforms → /our-platforms/' }),
+        defineField({ name: 'cta', title: 'Button under the cards', type: 'link', description: 'e.g. Discover our platforms → /past-events/' }),
       ],
     }),
 
