@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Marquee from '../components/Marquee.astro';
+import UpcomingEvents from '../components/UpcomingEvents.astro';
 import Moments from '../components/Moments.astro';
 import WhoWeAre from '../components/WhoWeAre.astro';
 import VerticalTiles from '../components/page/VerticalTiles.astro';
@@ -24,6 +25,7 @@ const { site, home, noindex, homeVerticals, homeIndustries, homePlatforms } = aw
   <Nav site={site} />
   <Hero client:load {...home.hero} />
   <Marquee words={home.marquee} />
+  <UpcomingEvents s={home.upcoming} />
   <!-- order follows the content brief: who we are → verticals → industries → platforms → work → partners → contact -->
   <WhoWeAre who={home.whoWeAre} />
   <VerticalTiles head={home.verticalsHead} verticals={homeVerticals} cta={home.verticalsCta} />

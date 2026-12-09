@@ -10,7 +10,7 @@ import { optimiseImages, widthsFor, LARGE_MIN_WIDTH } from './images';
 import defaults from '../content/defaults.json';
 import pageDefaults from '../content/pages.json';
 import { projectId, dataset, apiVersion } from '../../sanity/env.mjs';
-import type { Home, Img, SlideVideo, Site, EventCard, EventItem, WallTile, Logo, MosaicTile, Page, Section, Vertical, IndustryTile, Platform, Head, FooterCol, Link, Seo, Article, Category } from './types';
+import type { Home, Img, SlideVideo, Site, EventCard, EventItem, WallTile, Logo, MosaicTile, Page, Section, Vertical, IndustryTile, Platform, Head, FooterCol, Link, Seo, Article, Category, UpcomingSection } from './types';
 import { FIXED_PAGES } from '../../sanity/fixedPages.mjs';
 
 const client = createClient({
@@ -259,6 +259,37 @@ function toEventItem(e: any): EventItem {
   };
 }
 
+/** Homepage "Upcoming events": every event that hasn't ended yet, soonest first (the page also hides any
+ *  that pass between rebuilds). Texts fall back to these defaults until they're edited in Sanity. */
+function toUpcoming(x: any, events: any[]): UpcomingSection {
+  const list = (events || [])
+    .filter((e: any) => e?.title && e?.startDate && (e.endDate || e.startDate) >= today)
+    .sort((a: any, b: any) => a.startDate.localeCompare(b.startDate))
+    .map((e: any) => {
+      const [y, m, d] = e.startDate.split('-').map(Number);
+      const extra = PD.events[e.startDate] || {};
+      return {
+        title: e.title, tag: SECTOR[e.sector] || e.sector || '',
+        date: e.displayDate || dateRange(e.startDate, e.endDate),
+        day: String(d), month: `${MONTHS[m - 1]?.slice(0, 3) || ''} ${y}`,
+        startISO: e.startDate, endISO: e.endDate || e.startDate,
+        location: e.location || extra.location || e.city || '',
+        summary: e.summary || extra.summary || '', website: e.website || extra.website || '',
+        image: img(cardSource(e), 1400, e.title),
+      };
+    });
+  return {
+    show: x?.show !== false,
+    eyebrow: x?.eyebrow || 'Upcoming events',
+    heading: x?.heading || 'Where we meet *next.*',
+    intro: x?.intro || '',
+    emptyTitle: x?.emptyTitle || 'New dates are on the way.',
+    emptyText: x?.emptyText || 'Our next editions will be announced here soon. Get in touch to hear first, or to exhibit, sponsor or speak.',
+    button: x?.button?.label && x?.button?.href ? { label: x.button.label, href: x.button.href } : { label: 'Partner with us', href: '/contact/' },
+    events: list,
+  };
+}
+
 const strs = (v: any) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()) : []);
 
 function normSection(x: any): Section | null {
@@ -471,6 +502,7 @@ async function buildContent(): Promise<Content> {
     },
     marquee: pick(h.marquee, DH.marquee),
     events: { heading: pick(es.heading, DH.events.heading), intro: pick(es.intro, DH.events.intro), items: events },
+    upcoming: toUpcoming(h.upcomingSection, has(data.allEvents) ? data.allEvents : DH.events.items),
     statement: { image: imgOr(st.image, DH.statement.image, 2400, DH.statement.image.alt), words: pick(st.words, DH.statement.words) },
     statsHead: h.statsHead?.heading || h.statsHead?.eyebrow ? head(h.statsHead, {}) : null,
     stats: (has(h.stats) ? h.stats : DH.stats).map((x: any) => ({ value: Number(x.value) || 0, suffix: x.suffix || '', label: x.label || '', image: img(x.image, 1000) })),

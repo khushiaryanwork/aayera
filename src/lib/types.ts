@@ -64,6 +64,7 @@ export interface Home {
   };
   marquee: { text: string; serif?: boolean }[];
   events: { heading: string; intro: string; items: EventCard[] };
+  upcoming: UpcomingSection;
   statement: { image: Img | null; words: string[] };
   stats: Stat[];
   statsHead: Head | null;
@@ -80,6 +81,14 @@ export interface Home {
   cta: { eyebrow: string; heading: string; text: string; image: Img | null; buttons: Button[] };
 }
 
+export type UpcomingEvent = {
+  title: string; tag: string; date: string; day: string; month: string; startISO: string; endISO: string;
+  location: string; summary: string; website: string; image: Img | null;
+};
+export type UpcomingSection = {
+  show: boolean; eyebrow: string; heading: string; intro: string; emptyTitle: string; emptyText: string;
+  button: Link | null; events: UpcomingEvent[];
+};
 export type EventItem = { title: string; tag: string; date: string; location: string; summary: string; website: string; image: Img | null; upcoming: boolean };
 
 export type Category = { title: string; slug: string };

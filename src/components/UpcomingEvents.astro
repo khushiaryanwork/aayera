@@ -1,0 +1,112 @@
+---
+/** Homepage "Upcoming events": the next event as a large card with a live countdown, any later ones as rows,
+ *  and a short message when nothing is scheduled. Events that pass between rebuilds are hidden in the browser. */
+import { Rich } from './Rich';
+import { imgAttrs, SIZES } from '../lib/img-attrs';
+import type { UpcomingSection } from '../lib/types';
+const { s } = Astro.props as { s: UpcomingSection };
+const [next, ...later] = s.events;
+const ext = (href: string) => /^https?:/i.test(href) && !/aayera\./i.test(href);
+---
+{s.show && (
+  <section class="sec upc" id="upcoming" aria-labelledby="upc-title">
+    <div class="upc-head rv">
+      <div class="sec-head">
+        <p class="eyebrow upc-eyebrow"><span class="upc-dot" aria-hidden="true"></span>{s.eyebrow}</p>
+        <h2 id="upc-title"><Rich text={s.heading} /></h2>
+        {s.intro && <p class="sec-intro">{s.intro}</p>}
+      </div>
+      {s.button && s.events.length > 0 && <a class="btn btn-ghost upc-head-btn" href={s.button.href}>{s.button.label}</a>}
+    </div>
+
+    {next && (
+      <article class="upc-feat rv" data-end={next.endISO} data-start={next.startISO}>
+        <div class="upc-img">
+          {next.image && <img {...imgAttrs(next.image, SIZES.half)} alt={next.image.alt || next.title} loading="lazy" decoding="async">}
+          <div class="upc-date" aria-hidden="true"><b>{next.day}</b><span>{next.month}</span></div>
+        </div>
+        <div class="upc-body">
+          {next.tag && <p class="upc-tag">{next.tag}</p>}
+          <h3>{next.title}</h3>
+          <ul class="upc-facts">
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" /></svg>
+              <time datetime={next.startISO}>{next.date}</time>
+            </li>
+            {next.location && (
+              <li>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s5-4.6 5-8.5a5 5 0 0 0-10 0c0 3.9 5 8.5 5 8.5z" /><circle cx="8" cy="6" r="1.8" /></svg>
+                {next.location}
+              </li>
+            )}
+          </ul>
+          {next.summary && <p class="upc-sum">{next.summary}</p>}
+          <div class="upc-count" data-count={next.startISO} hidden>
+            <div><b data-u="d">00</b><span>Days</span></div>
+            <div><b data-u="h">00</b><span>Hours</span></div>
+            <div><b data-u="m">00</b><span>Min</span></div>
+            <div><b data-u="s">00</b><span>Sec</span></div>
+          </div>
+          <div class="upc-actions">
+            {next.website && <a class="btn btn-gold" href={next.website} {...(ext(next.website) ? { target: '_blank', rel: 'noopener' } : {})}>Event details</a>}
+            {s.button && <a class={next.website ? 'btn btn-ghost' : 'btn btn-gold'} href={s.button.href}>{s.button.label}</a>}
+          </div>
+        </div>
+      </article>
+    )}
+
+    {later.length > 0 && (
+      <ul class="upc-list rv">
+        {later.map((e) => (
+          <li data-end={e.endISO}>
+            <a href={e.website || (s.button?.href ?? '/contact/')} {...(e.website && ext(e.website) ? { target: '_blank', rel: 'noopener' } : {})}>
+              <span class="upc-row-date"><b>{e.day}</b>{e.month}</span>
+              <span class="upc-row-main"><strong>{e.title}</strong>{e.location && <em>{e.location}</em>}</span>
+              {e.tag && <span class="upc-row-tag">{e.tag}</span>}
+              <span class="upc-row-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="upc-empty rv" hidden={s.events.length > 0}>
+      <span class="upc-empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="3" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 13v4M10 15h4" /></svg>
+      </span>
+      <div>
+        <h3>{s.emptyTitle}</h3>
+        <p>{s.emptyText}</p>
+      </div>
+      {s.button && <a class="btn btn-gold" href={s.button.href}>{s.button.label}</a>}
+    </div>
+  </section>
+)}
+
+<script>
+  // events that ended since the last rebuild drop off; the countdown ticks to the next event's start date
+  const sec = document.getElementById('upcoming');
+  if (sec) {
+    const today = new Date().toISOString().slice(0, 10);
+    sec.querySelectorAll<HTMLElement>('[data-end]').forEach((el) => { if ((el.dataset.end || '') < today) el.remove(); });
+    sec.querySelectorAll<HTMLElement>('.upc-list').forEach((ul) => { if (!ul.children.length) ul.remove(); });
+    if (!sec.querySelector('[data-end]')) {
+      sec.querySelector<HTMLElement>('.upc-empty')!.hidden = false;
+      sec.querySelector('.upc-head-btn')?.remove();
+    }
+    const box = sec.querySelector<HTMLElement>('.upc-feat [data-count]');
+    if (box && sec.contains(box)) {
+      const [y, m, d] = (box.dataset.count || '').split('-').map(Number);
+      const start = new Date(y, m - 1, d).getTime();
+      const set = (u: string, n: number) => { const el = box.querySelector(`[data-u="${u}"]`); if (el) el.textContent = String(n).padStart(2, '0'); };
+      const tick = () => {
+        const left = start - Date.now();
+        if (left <= 0) { box.hidden = true; return false; }
+        set('d', Math.floor(left / 864e5)); set('h', Math.floor(left / 36e5) % 24); set('m', Math.floor(left / 6e4) % 60); set('s', Math.floor(left / 1e3) % 60);
+        box.hidden = false;
+        return true;
+      };
+      if (tick()) { const id = setInterval(() => { if (!tick()) clearInterval(id); }, 1000); }
+    }
+  }
+</script>

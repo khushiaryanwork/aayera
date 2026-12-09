@@ -164,6 +164,19 @@ export const home = defineType({
 
     /* ---------- events ---------- */
     defineField({
+      name: 'upcomingSection', title: 'Upcoming events', type: 'object', group: 'events', options: { collapsible: false },
+      description: 'Shown under the hero. Lists every event (Events in the sidebar) whose date has not passed yet, soonest first; past events drop off by themselves.',
+      fields: [
+        defineField({ name: 'show', title: 'Show this section', type: 'boolean', initialValue: true }),
+        defineField({ name: 'eyebrow', type: 'string' }),
+        defineField({ name: 'heading', type: 'text', rows: 2, description: ACCENT_HELP }),
+        defineField({ name: 'intro', type: 'text', rows: 2 }),
+        defineField({ name: 'emptyTitle', title: 'When no event is coming up: title', type: 'string' }),
+        defineField({ name: 'emptyText', title: 'When no event is coming up: text', type: 'text', rows: 2 }),
+        defineField({ name: 'button', type: 'link', description: 'Shown beside the heading, and in the message when no event is coming up.' }),
+      ],
+    }),
+    defineField({
       name: 'eventsSection', title: 'Events gallery', type: 'object', group: 'events', options: { collapsible: false },
       fields: [
         defineField({ name: 'heading', type: 'text', rows: 2, description: ACCENT_HELP }),
