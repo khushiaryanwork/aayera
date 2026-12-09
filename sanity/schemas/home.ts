@@ -11,17 +11,18 @@ export const home = defineType({
   icon: HomeIcon,
   groups: [
     { name: 'hero', title: '1 · Hero', default: true },
-    { name: 'brief', title: '2 · Who we are' },
-    { name: 'verticals', title: '3 · Business verticals' },
-    { name: 'industries', title: '4 · Industries' },
-    { name: 'statement', title: '5 · Statement' },
-    { name: 'platforms', title: '6 · Flagship platforms' },
-    { name: 'events', title: '7 · Selected work' },
-    { name: 'numbers', title: '8 · Numbers' },
-    { name: 'moments', title: '9 · Moments' },
-    { name: 'clients', title: '10 · Filmstrip' },
-    { name: 'partners', title: '11 · Partner ecosystem' },
-    { name: 'cta', title: '12 · Contact' },
+    { name: 'upcoming', title: '2 · Upcoming events' },
+    { name: 'brief', title: '3 · Who we are' },
+    { name: 'verticals', title: '4 · Business verticals' },
+    { name: 'industries', title: '5 · Industries' },
+    { name: 'statement', title: '6 · Statement' },
+    { name: 'platforms', title: '7 · Flagship platforms' },
+    { name: 'events', title: '8 · Selected work' },
+    { name: 'numbers', title: '9 · Numbers' },
+    { name: 'moments', title: '10 · Moments' },
+    { name: 'clients', title: '11 · Filmstrip' },
+    { name: 'partners', title: '12 · Partner ecosystem' },
+    { name: 'cta', title: '13 · Contact' },
     { name: 'seo', title: 'SEO' },
   ],
   fields: [
@@ -164,7 +165,7 @@ export const home = defineType({
 
     /* ---------- events ---------- */
     defineField({
-      name: 'upcomingSection', title: 'Upcoming events', type: 'object', group: 'events', options: { collapsible: false },
+      name: 'upcomingSection', title: 'Upcoming events', type: 'object', group: 'upcoming', options: { collapsible: false },
       description: 'Shown under the hero. Lists every event (Events in the sidebar) whose date has not passed yet, soonest first; past events drop off by themselves.',
       fields: [
         defineField({ name: 'show', title: 'Show this section', type: 'boolean', initialValue: true }),
