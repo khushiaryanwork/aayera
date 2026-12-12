@@ -15,7 +15,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** Minimum distance (px) from the top of the screen while pinned: clears the fixed nav. */
 const PIN_MIN_TOP = 96;
 
-export default function EventsTrack({ items }: Home['events']) {
+export default function EventsTrack({ heading, intro, items }: Home['events']) {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
@@ -60,8 +60,10 @@ export default function EventsTrack({ items }: Home['events']) {
   return (
     <section className="hscroll" id="events" ref={section}>
       <div className="hscroll-sticky" ref={sticky}>
-        {/* heading and intro kept in Sanity but not shown; the cards carry the section */}
-        <h2 className="sr-only">Selected events</h2>
+        <div className="hscroll-head">
+          <h2><Rich text={heading} /></h2>
+          <p>{intro}</p>
+        </div>
         <div className="htrack" ref={track}>
           {items.map((e, i) => (
             <figure className="hcard" key={i}>
