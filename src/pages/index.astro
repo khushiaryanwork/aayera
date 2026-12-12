@@ -28,6 +28,8 @@ const { site, home, noindex, homeVerticals, homeIndustries, homePlatforms } = aw
   <!-- section order set by the client (Dec 2026) -->
   <UpcomingEvents s={home.upcoming} />
   <EventsTrack client:load {...home.events} />
+  {home.statsHead && <section class="sec stats-head"><SecHead {...home.statsHead} /></section>}
+  <Stats client:visible={{ rootMargin: '600px' }} items={home.stats} />
   <Moments moments={home.moments} />
   <Filmstrip images={home.filmstrip} />
   <Clients client:visible={{ rootMargin: '600px' }} {...home.clients} />
@@ -36,8 +38,6 @@ const { site, home, noindex, homeVerticals, homeIndustries, homePlatforms } = aw
   <PlatformCards head={home.platformsHead} platforms={homePlatforms} compact cta={home.platformsCta} />
   <WhoWeAre who={home.whoWeAre} />
   <IndustryGrid head={home.industriesHead} industries={homeIndustries} cta={home.industriesCta ?? undefined} />
-  {home.statsHead && <section class="sec stats-head"><SecHead {...home.statsHead} /></section>}
-  <Stats client:visible={{ rootMargin: '600px' }} items={home.stats} />
   <Cta cta={home.cta} />
   <Footer site={site} />
 </Base>
