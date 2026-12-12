@@ -359,3 +359,7 @@ footer a:hover{color:var(--gold)}
   .fx-copy .fx-watch-label{display:none}
   .fx-copy .fx-play{width:46px;height:46px}
 }
+/* phones: one line would be tiny, so the three words stack, large, in the upper part of the photo */
+@media (max-width:600px){
+  .expand-words{flex-direction:column;align-items:center;gap:0;font-size:15vw;line-height:.95;margin-top:clamp(110px,16svh,150px)}
+}
