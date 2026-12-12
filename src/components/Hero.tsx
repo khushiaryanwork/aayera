@@ -520,7 +520,7 @@ function FilmCopy({ slide, onWatch }: { slide: Props['slides'][number]; onWatch:
   ] as const;
   return (
     <div className="slide-copy fx-copy">
-      <p className="fx-tag"><span className="fx-pulse" aria-hidden="true" />{slide.tag}</p>
+      {slide.tag && <p className="fx-tag"><span className="fx-pulse" aria-hidden="true" />{slide.tag}</p>}
       <h2><Rich text={rich} /></h2>
       {/* phones: date, place and days to go on one line, in place of the chips and countdown */}
       <p className="fx-mini">
