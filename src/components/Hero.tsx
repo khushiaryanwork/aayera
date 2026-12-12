@@ -468,7 +468,7 @@ export default function Hero({ eyebrow, heading, intro, primaryCta, secondaryCta
         <div className="hero-title" ref={title}>
           <p className="eyebrow">{eyebrow}</p>
           <h1 aria-label={plain(heading)}><Rich text={heading} /></h1>
-          {intro && <p className="hero-intro">{intro}</p>}
+          {/* the intro paragraph is kept in Sanity but not shown */}
           <div className="hero-actions">
             <a className="btn btn-gold" href={primaryCta.href}>{primaryCta.label}</a>
             <a className="btn btn-ghost" href={secondaryCta.href}>{secondaryCta.label}</a>
