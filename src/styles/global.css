@@ -230,10 +230,10 @@ body:has(.nav.has-bar) .hero-title{top:118px}
 .lcard{position:relative;flex:0 0 auto;width:clamp(150px,15vw,210px);aspect-ratio:213/103;border-radius:16px;background:#f7f7f6;overflow:hidden;
   transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
 /* source PNGs are 230×120 with a 213×103 grey box centred inside: crop to the box */
-.lcard img{position:absolute;max-width:none;width:107.98%;height:116.5%;left:-4.23%;top:-8.74%;filter:grayscale(1);opacity:.8;transition:filter .45s,opacity .45s,transform .45s}
+.lcard img{position:absolute;max-width:none;width:107.98%;height:116.5%;left:-4.23%;top:-8.74%;transition:transform .45s} /* logos in their own colours */
 .lcard::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,oklch(81% .155 82 / .38) 50%,transparent 62%);transform:translateX(var(--sheen,-130%));pointer-events:none}
 .lcard:hover{transform:translateY(-6px) scale(1.05);box-shadow:0 0 0 2px var(--gold),0 20px 44px -14px oklch(81% .155 82 / .55)}
-.lcard:hover img{filter:none;opacity:1;transform:scale(1.04)}
+.lcard:hover img{transform:scale(1.04)}
 @media (prefers-reduced-motion:reduce){.ltrack{flex-wrap:wrap;justify-content:center;width:auto;padding:0 var(--gutter)}}
 
 /* ---------- CTA ---------- */
