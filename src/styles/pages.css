@@ -66,6 +66,7 @@ html.menu-open .nav{background:var(--black)}
 .phero h1 .serif{color:var(--gold)}
 .phero h1{text-wrap:balance} /* even line lengths: no single word stranded on its own line */
 @media (min-width:1024px){.phero h1{font-size:4rem;max-width:22ch}} /* desktop: fixed size and width for inner page headings (wraps onto two even lines) */
+@media (max-width:760px){.phero h1{font-size:clamp(30px,8.6vw,38px);line-height:1.02;letter-spacing:-.03em}} /* phones: smaller inner-page hero headings */
 .phero-intro{margin-top:26px;max-width:56ch;font-size:clamp(16px,1.4vw,19px);line-height:1.55;color:oklch(90% .006 260)}
 .crumbs{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin-bottom:22px}
 .crumbs a:hover{color:var(--gold)}
