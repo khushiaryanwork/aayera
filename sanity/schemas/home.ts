@@ -124,10 +124,9 @@ export const home = defineType({
         defineField({ name: 'heading', type: 'text', rows: 2, description: ACCENT_HELP }),
         defineField({ name: 'intro', type: 'text', rows: 2 }),
         defineField({
-          name: 'cards', title: 'Cards', type: 'array',
-          description: 'The cards shown in this section, in this order. Drag to reorder, add or remove cards; click a card to edit its photo and text (the same card is used on the Business verticals pages). Leave empty to show every vertical.',
-          of: [defineArrayMember({ type: 'reference', to: [{ type: 'vertical' }] })],
-          validation: (r) => r.unique(),
+          name: 'items', title: 'Cards', type: 'array',
+          description: 'The cards in this section, in this order. Drag to reorder, click a card to edit its photo and text, or add a new one. Changes here only affect the homepage.',
+          of: [defineArrayMember({ type: 'verticalItem' })],
         }),
         defineField({ name: 'cta', title: 'Button under the cards', type: 'link', description: 'e.g. Explore all business verticals → /business-verticals/' }),
       ],
@@ -139,10 +138,9 @@ export const home = defineType({
         defineField({ name: 'heading', type: 'text', rows: 2, description: ACCENT_HELP }),
         defineField({ name: 'intro', type: 'text', rows: 2 }),
         defineField({
-          name: 'cards', title: 'Cards', type: 'array',
-          description: 'The blocks shown in this section, in this order (numbered automatically). Drag to reorder, add or remove; click a block to edit its title and text (the same block is used on the Industries page). Leave empty to show every industry.',
-          of: [defineArrayMember({ type: 'reference', to: [{ type: 'industry' }] })],
-          validation: (r) => r.unique(),
+          name: 'items', title: 'Industries', type: 'array',
+          description: 'The blocks in this section, in this order (numbered automatically). Drag to reorder, click a block to edit it, or add a new one. Changes here only affect the homepage.',
+          of: [defineArrayMember({ type: 'industryItem' })],
         }),
         defineField({ name: 'cta', title: 'Button under the blocks', type: 'link', description: 'e.g. Explore industries → /industries/' }),
       ],
@@ -154,10 +152,9 @@ export const home = defineType({
         defineField({ name: 'heading', type: 'text', rows: 2, description: ACCENT_HELP }),
         defineField({ name: 'intro', type: 'text', rows: 2 }),
         defineField({
-          name: 'cards', title: 'Cards', type: 'array',
-          description: 'The platform cards shown in this section, in this order. Click a card to edit its photo, tagline, topics, editions and button (the same card is used on the Our Platforms page). Leave empty to show every platform.',
-          of: [defineArrayMember({ type: 'reference', to: [{ type: 'platform' }] })],
-          validation: (r) => r.unique(),
+          name: 'items', title: 'Platforms', type: 'array',
+          description: 'The platform cards in this section, in this order. Click a card to edit its photo, tagline, tags and button, or add a new one. Changes here only affect the homepage.',
+          of: [defineArrayMember({ type: 'platformItem' })],
         }),
         defineField({ name: 'cta', title: 'Button under the cards', type: 'link', description: 'e.g. Discover our platforms → /past-events/' }),
       ],
@@ -166,7 +163,7 @@ export const home = defineType({
     /* ---------- events ---------- */
     defineField({
       name: 'upcomingSection', title: 'Upcoming events', type: 'object', group: 'upcoming', options: { collapsible: false },
-      description: 'Shown under the hero. Lists every event (Events in the sidebar) whose date has not passed yet, soonest first; past events drop off by themselves.',
+      description: 'Shown under the hero. Add the coming events below; they are shown soonest first, and each one drops off by itself once its date has passed.',
       fields: [
         defineField({ name: 'show', title: 'Show this section', type: 'boolean', initialValue: true }),
         defineField({ name: 'eyebrow', type: 'string' }),
@@ -181,6 +178,7 @@ export const home = defineType({
         defineField({ name: 'emptyTitle', title: 'When no event is coming up: title', type: 'string' }),
         defineField({ name: 'emptyText', title: 'When no event is coming up: text', type: 'text', rows: 2 }),
         defineField({ name: 'button', type: 'link', description: 'Shown beside the heading, and in the message when no event is coming up.' }),
+        defineField({ name: 'events', title: 'Events', type: 'array', of: [defineArrayMember({ type: 'eventItem' })], description: 'The coming events. Click one to edit it, or add a new one. Changes here only affect the homepage.' }),
       ],
     }),
     defineField({
@@ -189,8 +187,8 @@ export const home = defineType({
         defineField({ name: 'heading', type: 'text', rows: 2, description: ACCENT_HELP }),
         defineField({ name: 'intro', type: 'string' }),
         defineField({
-          name: 'events', type: 'array', of: [{ type: 'reference', to: [{ type: 'event' }] }],
-          description: 'Pick and order the events shown. Leave empty to show all events, newest first.',
+          name: 'items', title: 'Events', type: 'array', of: [defineArrayMember({ type: 'eventItem' })],
+          description: 'The events in the gallery, in this order. Drag to reorder, click one to edit its photo and text, or add a new one. Changes here only affect the homepage.',
         }),
       ],
     }),
@@ -257,7 +255,7 @@ export const home = defineType({
         defineField({ name: 'heading', type: 'text', rows: 2, description: `${ACCENT_HELP} {count} is replaced by the number of logos.` }),
         defineField({ name: 'intro', type: 'text', rows: 3 }),
         defineField({ name: 'partnerTypes', title: 'Partner types', type: 'array', of: [{ type: 'string' }], description: 'Optional tags under the intro, e.g. Institutional Partners, Media Partners.' }),
-        defineField({ name: 'clients', title: 'Companies', type: 'array', of: [{ type: 'reference', to: [{ type: 'client' }] }], validation: (r) => r.unique(), description: 'The company logos in the moving rows. Drag to reorder, add or remove; click a company to change its name or logo (the same company is used on the Clients page). Leave empty to show every client.' }),
+        defineField({ name: 'items', title: 'Logos', type: 'array', of: [defineArrayMember({ type: 'clientItem' })], description: 'The company logos in the moving rows, in this order. Drag to reorder, click one to change its name or logo, or add a new one. Changes here only affect the homepage.' }),
       ],
     }),
 

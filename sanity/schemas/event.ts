@@ -1,12 +1,7 @@
 import { defineField, defineType } from 'sanity'
 import { CalendarIcon } from '@sanity/icons/Calendar'
 
-export const event = defineType({
-  name: 'event',
-  title: 'Event',
-  type: 'document',
-  icon: CalendarIcon,
-  fields: [
+const eventFields = () => [
     defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
     defineField({
       name: 'sector', title: 'Category', type: 'string', validation: (r) => r.required(),
@@ -25,10 +20,19 @@ export const event = defineType({
     defineField({ name: 'website', title: 'Event website', type: 'url', validation: (r) => r.uri({ scheme: ['http', 'https'] }) }),
     defineField({ name: 'cardImage', title: 'Card photo', type: 'imageWithAlt', description: 'Tall photo used on the home page event cards and hero wall.' }),
     defineField({ name: 'image', title: 'Event artwork', type: 'imageWithAlt', description: 'Original event banner. Used as the card photo if none is set.' }),
-  ],
+]
+const eventPreview = {
+  select: { title: 'title', date: 'startDate', city: 'city', location: 'location', media: 'cardImage', fallback: 'image' },
+  prepare: ({ title, date, city, location, media, fallback }: any) => ({ title, subtitle: [date, city || location].filter(Boolean).join(' · '), media: media || fallback }),
+}
+export const event = defineType({
+  name: 'event',
+  title: 'Event',
+  type: 'document',
+  icon: CalendarIcon,
+  fields: eventFields(),
   orderings: [{ title: 'Newest first', name: 'startDesc', by: [{ field: 'startDate', direction: 'desc' }] }],
-  preview: {
-    select: { title: 'title', date: 'startDate', city: 'city', location: 'location', media: 'cardImage', fallback: 'image' },
-    prepare: ({ title, date, city, location, media, fallback }) => ({ title, subtitle: [date, city || location].filter(Boolean).join(' · '), media: media || fallback }),
-  },
+  preview: eventPreview,
 })
+/** An event stored inside a page (each page keeps its own list). */
+export const eventItem = defineType({ name: 'eventItem', title: 'Event', type: 'object', icon: CalendarIcon, fields: eventFields(), preview: eventPreview })

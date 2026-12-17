@@ -109,7 +109,7 @@ export type Section =
   | (SectionBase & { _type: 'verticalsSection'; picked?: Vertical[] | null })
   | (SectionBase & { _type: 'industriesSection'; picked?: IndustryTile[] | null })
   | (SectionBase & { _type: 'platformsSection'; picked?: Platform[] | null })
-  | (SectionBase & { _type: 'clientsSection' })
+  | (SectionBase & { _type: 'clientsSection'; logos?: Logo[] })
   | (SectionBase & {
       _type: 'articlesSection'; categorySlug: string; showFilters: boolean; limit: number; button: Link | null; emptyText: string;
       /** filled in once every article is loaded */

@@ -23,14 +23,14 @@ const client = createClient({
 });
 const builder = createImageUrlBuilder({ projectId, dataset });
 
-const EVENT_FIELDS = '{ title, sector, city, location, startDate, endDate, displayDate, image, cardImage, summary, website }';
 /** how each section's references are expanded, by section type */
 const SECTION_PROJECTION: Record<string, string> = {
-  verticalsSection: '{ ..., "cards": cards[]->{ ..., "key": slug.current } }',
-  industriesSection: '{ ..., "cards": cards[]->{ ..., "key": slug.current } }',
-  platformsSection: '{ ..., "cards": cards[]->{ ..., "key": slug.current } }',
+  verticalsSection: '{ ..., "items": items[]{ ..., "key": slug.current } }',
+  industriesSection: '{ ... }',
+  platformsSection: '{ ..., "items": items[]{ ..., "key": slug.current } }',
   articlesSection: '{ ..., "category": category->{ title, "slug": slug.current } }',
-  eventsSection: `{ ..., "upcoming": upcoming[]->${EVENT_FIELDS}, "past": past[]->${EVENT_FIELDS} }`,
+  eventsSection: '{ ... }',
+  clientsSection: '{ ... }',
 };
 const FIXED_FIELDS = [...new Map<string, string>(FIXED_PAGES.flatMap((p: any) => p.sections.map((s: any) => [s.name, s.type] as [string, string]))).entries()]
   .filter(([, type]) => SECTION_PROJECTION[type])
@@ -46,18 +46,10 @@ const QUERY = /* groq */ `{
   },
   "home": *[_id == "home"][0]{
     ...,
-    "eventsSection": eventsSection{ ..., "events": events[]->{ title, sector, badge, city, location, startDate, endDate, displayDate, image, cardImage } },
-    "platformsHead": platformsHead{ ..., "cards": cards[]->{ ..., "key": slug.current } },
-    "industriesHead": industriesHead{ ..., "cards": cards[]->{ name, text, homeText } },
-    "verticalsHead": verticalsHead{ ..., "cards": cards[]->{ ..., "key": slug.current } },
-    "clientsSection": clientsSection{ ..., "clients": clients[]->{ name, logo, plainLogo } }
+    "platformsHead": platformsHead{ ..., "items": items[]{ ..., "key": slug.current } },
+    "verticalsHead": verticalsHead{ ..., "items": items[]{ ..., "key": slug.current } }
   },
-  "allEvents": *[_type == "event" && !(_id in path("drafts.**"))] | order(startDate desc){ title, sector, city, location, startDate, endDate, displayDate, image, cardImage, summary, website },
-  "pages": *[_type == "page" && defined(slug.current) && !(_id in path("drafts.**"))]{ ..., "slug": slug.current, "sections": sections[]{ ..., "cards": select(_type in ["verticalsSection", "industriesSection", "platformsSection"] => cards[]->{ ..., "key": slug.current }, cards), "upcoming": upcoming[]->{ title, sector, city, location, startDate, endDate, displayDate, image, cardImage, summary, website }, "past": past[]->{ title, sector, city, location, startDate, endDate, displayDate, image, cardImage, summary, website } } },
-  "verticals": *[_type == "vertical" && !(_id in path("drafts.**"))] | order(order asc, name asc){ ..., "key": slug.current },
-  "industries": *[_type == "industry" && !(_id in path("drafts.**"))] | order(order asc, name asc){ name, text, homeText },
-  "platforms": *[_type == "platform" && !(_id in path("drafts.**"))] | order(order asc, name asc){ ..., "key": slug.current },
-  "allClients": *[_type == "client" && !(_id in path("drafts.**"))] | order(name asc){ name, logo, plainLogo },
+  "pages": *[_type == "page" && defined(slug.current) && !(_id in path("drafts.**"))]{ ..., "slug": slug.current, "sections": sections[]{ ..., "items": select(_type in ["verticalsSection", "platformsSection"] => items[]{ ..., "key": slug.current }, items) } },
   "articles": *[_type == "article" && defined(slug.current) && !(_id in path("drafts.**"))] | order(publishedAt desc, _createdAt desc){ ..., "slug": slug.current, "category": category->{ title, "slug": slug.current } },
   "categories": *[_type == "insightCategory" && defined(slug.current) && !(_id in path("drafts.**"))] | order(order asc, title asc){ title, "slug": slug.current }
 }`;
@@ -294,6 +286,9 @@ function toUpcoming(x: any, events: any[]): UpcomingSection {
 
 const strs = (v: any) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()) : []);
 
+/** Company logos stored in a page. */
+const toLogos = (items: any): Logo[] => (items || []).filter((c: any) => c?.logo).map((c: any) => ({ src: (img(c.logo, 460, '', true) as Img).src, alt: c.name || 'Client logo', plain: !!c.plainLogo }));
+
 function normSection(x: any): Section | null {
   const base = { eyebrow: x.eyebrow || '', heading: x.heading || '', intro: x.intro || '' };
   switch (x._type) {
@@ -311,16 +306,17 @@ function normSection(x: any): Section | null {
       return {
         _type: 'eventsSection', ...base, showSummaries: x.showSummaries !== false, anchor: x.anchor || '',
         upcomingTitle: x.upcomingTitle || 'Upcoming events', pastTitle: x.pastTitle || 'Previous events',
-        upcoming: (x.upcoming || []).filter((e: any) => e?.title).map(toEventItem),
-        past: (x.past || []).filter((e: any) => e?.title).map(toEventItem),
+        // the page's own events, in its order: those still to come go under the upcoming heading, the rest under previous
+        upcoming: (x.items || []).filter((e: any) => e?.title).map(toEventItem).filter((e: EventItem) => e.upcoming),
+        past: (x.items || []).filter((e: any) => e?.title).map(toEventItem).filter((e: EventItem) => !e.upcoming),
       };
     case 'verticalsSection':
     case 'industriesSection':
     case 'platformsSection':
-      // cards picked in Sanity (mapped to tiles once verticals/industries/platforms are built)
-      return { _type: x._type, ...base, picked: (x.cards || []).filter((c: any) => c?.name) } as Section;
+      // the page's own cards (mapped to tiles once verticals/industries/platforms are built)
+      return { _type: x._type, ...base, picked: (x.items || []).filter((c: any) => c?.name) } as Section;
     case 'clientsSection':
-      return { _type: 'clientsSection', ...base };
+      return { _type: 'clientsSection', ...base, logos: toLogos(x.items) } as Section;
     case 'articlesSection':
       return {
         _type: 'articlesSection', ...base, categorySlug: x.category?.slug || '', showFilters: !!x.showFilters, limit: Number(x.limit) || 0,
@@ -407,6 +403,8 @@ async function buildContent(): Promise<Content> {
   const ft = data.footer || {};
   const s = data.settings || {};
   const h = data.home || {};
+  // false only when Sanity couldn't be reached (local builds): the brief's defaults are shown instead
+  const live = !!data.home;
   const D = defaults.settings;
   const DH = defaults.home;
 
@@ -454,7 +452,7 @@ async function buildContent(): Promise<Content> {
 
   /* events */
   const es = h.eventsSection || {};
-  const eventSource = has(es.events) ? es.events : has(data.allEvents) ? data.allEvents : DH.events.items;
+  const eventSource = live ? es.items || [] : DH.events.items;
   const events = eventSource.filter(Boolean).map(toEventCard);
 
   /* photo wall */
@@ -483,10 +481,8 @@ async function buildContent(): Promise<Content> {
 
   /* clients */
   const cs = h.clientsSection || {};
-  const clientSource = has(cs.clients) ? cs.clients : data.allClients;
-  const logos: Logo[] = has(clientSource)
-    ? clientSource.filter((c: any) => c?.logo).map((c: any) => ({ src: (img(c.logo, 460, '', true) as Img).src, alt: c.name || 'Client logo', plain: !!c.plainLogo }))
-    : DH.clients.logos.map((n) => ({ src: `/assets/clients/${n}.png`, alt: 'Client logo', plain: false }));
+  const defaultLogos = (): Logo[] => DH.clients.logos.map((n) => ({ src: `/assets/clients/${n}.png`, alt: 'Client logo', plain: false }));
+  const logos: Logo[] = live ? toLogos(cs.items) : defaultLogos();
 
   const st = h.statement || {};
   const cta = h.cta || {};
@@ -504,7 +500,7 @@ async function buildContent(): Promise<Content> {
     },
     marquee: pick(h.marquee, DH.marquee),
     events: { heading: pick(es.heading, DH.events.heading), intro: pick(es.intro, DH.events.intro), items: events },
-    upcoming: toUpcoming(h.upcomingSection, has(data.allEvents) ? data.allEvents : DH.events.items),
+    upcoming: toUpcoming(h.upcomingSection, live ? h.upcomingSection?.events || [] : DH.events.items),
     statement: { image: imgOr(st.image, DH.statement.image, 2400, DH.statement.image.alt), words: pick(st.words, DH.statement.words) },
     statsHead: h.statsHead?.heading || h.statsHead?.eyebrow ? head(h.statsHead, {}) : null,
     stats: (has(h.stats) ? h.stats : DH.stats).map((x: any) => ({ value: Number(x.value) || 0, suffix: x.suffix || '', label: x.label || '', image: img(x.image, 1000) })),
@@ -550,12 +546,11 @@ async function buildContent(): Promise<Content> {
   const pages: Page[] = PD.pages.map((d: any) => toPage(d, bySlug.get(d.slug)));
   for (const [slug, p] of bySlug) if (!PD.pages.some((d: any) => d.slug === slug)) pages.push(toPage({ slug }, { ...p, slug }));
 
-  const eventList = (has(data.allEvents) ? data.allEvents : DH.events.items).map(toEventItem);
-  const allLogos: Logo[] = has(data.allClients)
-    ? data.allClients.filter((c: any) => c?.logo).map((c: any) => ({ src: (img(c.logo, 460, '', true) as Img).src, alt: c.name || 'Client logo', plain: !!c.plainLogo }))
-    : DH.clients.logos.map((n) => ({ src: `/assets/clients/${n}.png`, alt: 'Client logo', plain: false }));
+  // fallbacks for page sections with no items of their own: only used when Sanity couldn't be reached
+  const eventList = live ? [] : DH.events.items.map(toEventItem);
+  const allLogos: Logo[] = live ? [] : defaultLogos();
 
-  /* business verticals, industries, platforms: Sanity documents, or the brief's defaults */
+  /* business verticals, industries, platforms: each page's own cards, or the brief's defaults */
   const toVertical = (v: any): Vertical => {
     const key = v.key || '';
     const active = (v.status || 'active') === 'active';
@@ -567,29 +562,29 @@ async function buildContent(): Promise<Content> {
       ctaLabel: v.cta?.label || 'Explore',
     };
   };
-  const verticals: Vertical[] = (has(data.verticals) ? data.verticals : PD.verticals).map(toVertical);
+  const verticals: Vertical[] = (live ? [] : PD.verticals).map(toVertical);
   // the homepage shows the cards picked (and ordered) in Home → Business verticals; otherwise all of them
-  const homeCards = (h.verticalsHead?.cards || []).filter((v: any) => v?.name);
+  const homeCards = (h.verticalsHead?.items || []).filter((v: any) => v?.name);
   const homeVertical = (v: any): Vertical => ({ ...toVertical(v), description: v.homeText || v.description || '' });
-  const homeVerticals: Vertical[] = (homeCards.length ? homeCards : has(data.verticals) ? data.verticals : PD.verticals).map(homeVertical);
+  const homeVerticals: Vertical[] = (live ? homeCards : PD.verticals).map(homeVertical);
   const toIndustry = (x: any): IndustryTile => ({ name: x.name || '', text: x.text || '', lead: x.lead || '' });
-  const industries: IndustryTile[] = (has(data.industries) ? data.industries : PD.industries).map(toIndustry);
+  const industries: IndustryTile[] = (live ? [] : PD.industries).map(toIndustry);
   // the homepage shows the cards picked (and ordered) in Home → Industries; otherwise all of them
-  const homeIndustryCards = (h.industriesHead?.cards || []).filter((x: any) => x?.name);
+  const homeIndustryCards = (h.industriesHead?.items || []).filter((x: any) => x?.name);
   const homeIndustry = (x: any): IndustryTile => ({ name: x.name || '', text: x.homeText || x.text || '' });
-  const homeIndustries: IndustryTile[] = (homeIndustryCards.length ? homeIndustryCards : has(data.industries) ? data.industries : PD.industries).map(homeIndustry);
+  const homeIndustries: IndustryTile[] = (live ? homeIndustryCards : PD.industries).map(homeIndustry);
   const toPlatform = (x: any): Platform => ({
     key: x.key || '', name: x.name || '', tagline: x.tagline || '', topics: strs(x.topics), summary: x.summary || '',
     image: img(x.image, 1600, x.name), website: x.website || '',
     editions: (x.editions || []).map((e: any) => ({ label: e.label || '', date: e.date || '', venue: e.venue || '', note: e.note || '', status: e.status === 'upcoming' ? 'upcoming' : 'past' })),
     cta: has(x.cta?.label) && has(x.cta?.href) ? { label: x.cta.label, href: x.cta.href } : { label: 'Platform details', href: `/past-events/#${x.key || ''}` },
   });
-  const platforms: Platform[] = (has(data.platforms) ? data.platforms : PD.platforms).map(toPlatform);
+  const platforms: Platform[] = (live ? [] : PD.platforms).map(toPlatform);
   // the homepage shows the cards picked (and ordered) in Home → Flagship platforms; otherwise all of them
-  const homePlatformCards = (h.platformsHead?.cards || []).filter((x: any) => x?.name);
+  const homePlatformCards = (h.platformsHead?.items || []).filter((x: any) => x?.name);
   // homepage cards use their short homepage tags when set
   const toHomePlatform = (x: any): Platform => ({ ...toPlatform(x), topics: strs(x.homeTopics).length ? strs(x.homeTopics) : strs(x.topics) });
-  const homePlatforms: Platform[] = (homePlatformCards.length ? homePlatformCards : has(data.platforms) ? data.platforms : PD.platforms).map(toHomePlatform);
+  const homePlatforms: Platform[] = (live ? homePlatformCards : PD.platforms).map(toHomePlatform);
 
   // page sections: the cards picked in that section, in that order; otherwise every one
   const toCard: Record<string, (x: any) => any> = { verticalsSection: toVertical, industriesSection: toIndustry, platformsSection: toPlatform };

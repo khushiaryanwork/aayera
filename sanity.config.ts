@@ -48,12 +48,7 @@ export default defineConfig({
                 ),
               ]),
             ),
-            S.divider(),
-            S.documentTypeListItem('vertical').title('Business verticals'),
-            S.documentTypeListItem('industry').title('Industries'),
-            S.documentTypeListItem('platform').title('Platforms'),
-            S.documentTypeListItem('event').title('Events'),
-            S.documentTypeListItem('client').title('Clients'),
+            // verticals, industries, platforms, events and client logos are edited inside each page
             S.divider(),
             S.documentTypeListItem('article').title('Insights articles'),
             S.documentTypeListItem('insightCategory').title('Insights categories'),
@@ -62,8 +57,8 @@ export default defineConfig({
   ],
   schema: {
     types: schemaTypes,
-    // singletons can't be created again from the "new document" menu
-    templates: (templates) => templates.filter(({ schemaType }) => !SINGLETONS.includes(schemaType)),
+    // singletons can't be created again from the "new document" menu; nor can the old shared lists, now kept inside each page
+    templates: (templates) => templates.filter(({ schemaType }) => !SINGLETONS.includes(schemaType) && !['vertical', 'industry', 'platform', 'event', 'client'].includes(schemaType)),
   },
   document: {
     actions: (input, { schemaType }) =>

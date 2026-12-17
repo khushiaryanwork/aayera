@@ -8,12 +8,11 @@ const head = [
   defineField({ name: 'heading', type: 'text', rows: 2, description: ACCENT_HELP }),
 ]
 const intro = defineField({ name: 'intro', type: 'text', rows: 2 })
-/** Pick (and order) the shared vertical / industry / platform entries shown in a section. */
-const cardsField = (type: string, noun: string) => defineField({
-  name: 'cards', title: 'Cards', type: 'array',
-  of: [defineArrayMember({ type: 'reference', to: [{ type }] })],
-  validation: (r) => r.unique(),
-  description: `The ${noun} shown in this section, in this order. Drag to reorder, add or remove; click one to edit it (the same entry is used everywhere it appears on the site). Leave empty to show every one.`,
+/** The cards shown in a section. Each page keeps its own copy, so editing one here changes only this page. */
+const itemsField = (type: string, noun: string) => defineField({
+  name: 'items', title: noun, type: 'array',
+  of: [defineArrayMember({ type })],
+  description: `The ${noun.toLowerCase()} on this page, in this order. Drag to reorder, click one to edit it, or add a new one. Changes here only affect this page.`,
 })
 const preview = (label: string) => ({
   select: { title: 'heading', subtitle: 'eyebrow' },
@@ -100,22 +99,16 @@ export const linkCardsSection = defineType({
 
 export const eventsSection = defineType({
   name: 'eventsSection', title: 'Events list', type: 'object',
-  description: 'Upcoming and previous events, as picked below (or every event, split by date).',
+  description: 'Upcoming and previous events, split by date.',
   fields: [
     ...head, intro,
     defineField({ name: 'showSummaries', title: 'Show event descriptions', type: 'boolean', initialValue: true }),
     defineField({ name: 'anchor', type: 'string', description: 'Optional link target, e.g. track-record → /past-events/#track-record' }),
     defineField({ name: 'upcomingTitle', title: 'Upcoming events heading', type: 'string', initialValue: 'Upcoming events' }),
-    defineField({
-      name: 'upcoming', title: 'Upcoming events', type: 'array',
-      of: [defineArrayMember({ type: 'reference', to: [{ type: 'event' }] })], validation: (r) => r.unique(),
-      description: 'In this order. Once an event\'s date has passed it moves to the top of Previous events automatically. Click an event to edit its photo, text, date or venue.',
-    }),
     defineField({ name: 'pastTitle', title: 'Previous events heading', type: 'string', initialValue: 'Previous events' }),
     defineField({
-      name: 'past', title: 'Previous events', type: 'array',
-      of: [defineArrayMember({ type: 'reference', to: [{ type: 'event' }] })], validation: (r) => r.unique(),
-      description: 'In this order. Leave both lists empty to show every event, sorted by date.',
+      name: 'items', title: 'Events', type: 'array', of: [defineArrayMember({ type: 'eventItem' })],
+      description: 'The events on this page, in this order. Events whose date has not passed yet are listed under the upcoming heading, the rest under previous events. Changes here only affect this page.',
     }),
   ],
   preview: preview('Events list'),
@@ -123,8 +116,8 @@ export const eventsSection = defineType({
 
 export const clientsSection = defineType({
   name: 'clientsSection', title: 'Client logos (moving rows)', type: 'object',
-  description: 'The homepage\'s moving rows of client logos, showing every published Client. Leave the fields empty to use the homepage text. {count} in the heading becomes the number of logos.',
-  fields: [...head, intro],
+  description: 'Moving rows of company logos. Leave the text fields empty to use the homepage text. {count} in the heading becomes the number of logos.',
+  fields: [...head, intro, itemsField('clientItem', 'Logos')],
   preview: preview('Client logos'),
 })
 
@@ -172,17 +165,17 @@ export const contactSection = defineType({
 export const verticalsSection = defineType({
   name: 'verticalsSection', title: 'Business vertical tiles', type: 'object',
   description: 'Business vertical cards (coming-soon ones greyed).',
-  fields: [...head, intro, cardsField('vertical', 'cards')], preview: preview('Business vertical tiles'),
+  fields: [...head, intro, itemsField('verticalItem', 'Cards')], preview: preview('Business vertical tiles'),
 })
 export const industriesSection = defineType({
   name: 'industriesSection', title: 'Industries grid', type: 'object',
   description: 'Grid of numbered industry blocks.',
-  fields: [...head, intro, cardsField('industry', 'blocks')], preview: preview('Industries grid'),
+  fields: [...head, intro, itemsField('industryItem', 'Industries')], preview: preview('Industries grid'),
 })
 export const platformsSection = defineType({
   name: 'platformsSection', title: 'Flagship platforms', type: 'object',
   description: 'A card per platform, with its editions.',
-  fields: [...head, intro, cardsField('platform', 'cards')], preview: preview('Flagship platforms'),
+  fields: [...head, intro, itemsField('platformItem', 'Platforms')], preview: preview('Flagship platforms'),
 })
 
 export const SECTION_TYPES = ['verticalsSection', 'industriesSection', 'platformsSection', 'textSection', 'groupsSection', 'listSection', 'featuresSection', 'linkCardsSection', 'eventsSection', 'clientsSection', 'contactSection']

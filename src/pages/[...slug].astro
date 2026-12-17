@@ -57,7 +57,7 @@ const crumbs = [
               eyebrow={s.eyebrow || home.clients.eyebrow}
               heading={s.heading || home.clients.heading}
               intro={s.intro || home.clients.intro}
-              logos={allLogos}
+              logos={s.logos?.length ? s.logos : allLogos}
             />
           );
         case 'contactSection': return <ContactSection s={s} site={site} topics={enquiryTopics} />;
