@@ -499,7 +499,7 @@ async function buildContent(): Promise<Content> {
       mosaic,
     },
     marquee: pick(h.marquee, DH.marquee),
-    events: { heading: pick(es.heading, DH.events.heading), intro: pick(es.intro, DH.events.intro), items: events },
+    events: { heading: pick(es.heading, DH.events.heading), intro: live ? es.intro || '' : DH.events.intro, items: events },
     upcoming: toUpcoming(h.upcomingSection, live ? h.upcomingSection?.events || [] : DH.events.items),
     statement: { image: imgOr(st.image, DH.statement.image, 2400, DH.statement.image.alt), words: pick(st.words, DH.statement.words) },
     statsHead: h.statsHead?.heading || h.statsHead?.eyebrow ? head(h.statsHead, {}) : null,

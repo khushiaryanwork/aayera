@@ -62,7 +62,7 @@ export default function EventsTrack({ heading, intro, items }: Home['events']) {
       <div className="hscroll-sticky" ref={sticky}>
         <div className="hscroll-head">
           <h2><Rich text={heading} /></h2>
-          <p>{intro}</p>
+          {intro && <p>{intro}</p>}
         </div>
         <div className="htrack" ref={track}>
           {items.map((e, i) => (
