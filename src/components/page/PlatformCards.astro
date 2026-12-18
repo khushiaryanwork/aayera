@@ -25,7 +25,7 @@ const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./,
             {!compact && p.summary && <p class="psum">{p.summary}</p>}
             {p.editions.length > 0 && (
               <ol class="peds">
-                {(compact ? p.editions.slice(0, 2) : p.editions).map((e) => (
+                {p.editions.map((e) => (
                   <li class={e.status}>
                     <span class="ped-date">{e.date}</span>
                     <span class="ped-main"><strong>{e.label}</strong>{e.status === 'upcoming' && <span class="pill">Upcoming</span>}<br>{e.venue}</span>
